@@ -150,4 +150,58 @@
     window.addEventListener('resize', syncBar);
     syncBar();
   }
+
+  /* ---------- Fotos que se descubren en facetas (una vez, al llegar a ellas) ---------- */
+  const facetEls = [
+    ...document.querySelectorAll('.delivery .pane'),
+    ...document.querySelectorAll('.about-shape img'),
+    ...document.querySelectorAll('.gallery li:nth-child(-n+4) .shot img'),
+  ];
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (facetEls.length && !calm && 'IntersectionObserver' in window) {
+    const delays = { pane: [0, 120], shot: [0, 90, 150, 200] };
+    let pi = 0, si = 0;
+    facetEls.forEach((el) => {
+      el.setAttribute('data-facet', '');
+      const oneCol = window.matchMedia('(max-width: 600px)').matches;
+      if (el.classList.contains('pane')) { if (!oneCol) el.style.setProperty('--d', delays.pane[pi] + 'ms'); pi++; }
+      else if (el.closest('.gallery')) el.style.setProperty('--d', delays.shot[si++] + 'ms');
+      el.addEventListener('animationend', (e) => {
+        if (e.target !== el) return;
+        el.removeAttribute('data-facet'); el.classList.remove('is-in'); el.style.removeProperty('--d');
+      });
+    });
+    document.documentElement.classList.add('reveal-ready');
+    const imgOf = (el) => (el.tagName === 'IMG' ? el : el.querySelector('img'));
+    // Una foto tapada por completo no avisa cuando llegas a ella: vigilamos lo que la rodea
+    const triggerOf = (el) => (el.classList.contains('pane') ? el.closest('.delivery') : el.parentElement);
+    const groups = new Map();
+    facetEls.forEach((el) => { const t = triggerOf(el); if (!groups.has(t)) groups.set(t, []); groups.get(t).push(el); });
+    const reveal = (el) => {
+      const img = imgOf(el);
+      const go = () => el.classList.add('is-in');
+      if (!img || img.complete) go();
+      else { img.addEventListener('load', go, { once: true }); img.addEventListener('error', go, { once: true }); }
+    };
+    // Pedimos cada foto un poco antes de llegar (tapada, el navegador no la descarga solo)
+    const preload = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) { groups.get(en.target).forEach((el) => { const img = imgOf(el); if (img) img.loading = 'eager'; }); preload.unobserve(en.target); } });
+    }, { rootMargin: '800px 0px' });
+    // Cada foto se descubre cuando su orilla de arriba entra al 85 % de la pantalla
+    let pending = facetEls.slice(), queued = false;
+    const check = () => {
+      queued = false;
+      const line = window.innerHeight * 0.85;
+      pending = pending.filter((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < line && r.bottom > 0) { reveal(el); return false; }
+        return true;
+      });
+      if (!pending.length) window.removeEventListener('scroll', onScroll);
+    };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    groups.forEach((_, t) => preload.observe(t));
+    check();
+  }
 })();
