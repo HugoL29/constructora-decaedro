@@ -165,17 +165,21 @@ nav[data-ts-menu] > .brand:hover { text-decoration: none; }
   aspect-ratio: 1 / 1.02;
 }
 .facet .f {
-  position: absolute; inset: 0;
-  background-size: cover; background-position: center;
+  position: absolute; display: block;
+  object-fit: cover;
   will-change: transform;
 }
-.f1 { clip-path: polygon(30% 2%, 51% 33%, 2% 52%); --dx: -14px; --dy: -10px; }
-.f2 { clip-path: polygon(30% 2%, 88% 14%, 51% 33%); --dx: 6px; --dy: -16px; }
-.f3 { clip-path: polygon(88% 14%, 97% 72%, 51% 33%); --dx: 16px; --dy: 4px; }
-.f4 { clip-path: polygon(97% 72%, 42% 97%, 51% 33%); --dx: 4px; --dy: 16px; }
-.f5 { clip-path: polygon(42% 97%, 2% 52%, 51% 33%); --dx: -16px; --dy: 8px; }
-.f1 { background-position: 30% 40%; }
-.f5 { background-position: 20% 60%; }
+/* Cada cara es un recorte del render, enfocado en lo importante, del tamaño de su triángulo */
+.f1 { left: 2%; top: 2%; width: 49%; height: 50%; clip-path: polygon(57.14% 0%, 100% 62%, 0% 100%); background-color: #746055; }
+.f2 { left: 30%; top: 2%; width: 58%; height: 31%; clip-path: polygon(0% 0%, 100% 38.71%, 36.21% 100%); background-color: #3d3a32; }
+.f3 { left: 51%; top: 14%; width: 46%; height: 58%; clip-path: polygon(80.43% 0%, 100% 100%, 0% 32.76%); background-color: #584837; }
+.f4 { left: 42%; top: 33%; width: 55%; height: 64%; clip-path: polygon(100% 60.94%, 0% 100%, 16.36% 0%); background-color: #937a74; }
+.f5 { left: 2%; top: 33%; width: 49%; height: 64%; clip-path: polygon(81.63% 100%, 0% 29.69%, 100% 0%); background-color: #9a8270; }
+.f1 { --dx: -14px; --dy: -10px; }
+.f2 { --dx: 6px; --dy: -16px; }
+.f3 { --dx: 16px; --dy: 4px; }
+.f4 { --dx: 4px; --dy: 16px; }
+.f5 { --dx: -16px; --dy: 8px; }
 .facet .wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .facet .wire * { fill: none; stroke: var(--ink); stroke-width: .45; vector-effect: non-scaling-stroke; stroke-width: 1.6px; stroke-linejoin: round; }
 
