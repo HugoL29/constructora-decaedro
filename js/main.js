@@ -124,4 +124,30 @@
     io2.observe(contact);
     io2.observe(packsSec);
   }
+
+  /* ---------- Barra fija: fondo al bajar y sección en la que vas ---------- */
+  const bar = document.querySelector('nav.top');
+  const navLinks = [...document.querySelectorAll('nav.top a[href^="#"]:not([data-ts-home])')];
+  const navTargets = navLinks.map((a) => document.getElementById(a.getAttribute('href').slice(1)));
+  let ticking = false;
+  function syncBar() {
+    ticking = false;
+    bar.classList.toggle('is-scrolled', window.scrollY > 8);
+    const line = window.innerHeight * 0.35;
+    let current = -1;
+    navTargets.forEach((sec, i) => {
+      if (!sec) return;
+      const r = sec.getBoundingClientRect();
+      if (r.top <= line && r.bottom > line) current = i;
+    });
+    navLinks.forEach((a, i) => {
+      if (i === current) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  if (bar) {
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(syncBar); } }, { passive: true });
+    window.addEventListener('resize', syncBar);
+    syncBar();
+  }
 })();
