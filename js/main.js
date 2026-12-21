@@ -1,0 +1,127 @@
+/* Constructora Decaedro · interacciones */
+(() => {
+  const WA = '522295026279';
+  const waLink = (text) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Paquetes: barra de m² ---------- */
+  const range = document.getElementById('m2');
+  const out = document.getElementById('m2-out');
+  const packs = [...document.querySelectorAll('.pack')];
+
+  packs.forEach((pack) => {
+    const link = pack.querySelector('.pack-go');
+    const name = pack.querySelector('.pack-name').textContent;
+    const area = pack.querySelector('.pack-area').textContent;
+    const price = pack.querySelector('.pack-price').textContent;
+    link.href = waLink(`Hola, me interesa el ${name} (${area}, ${price}). ¿Me dan más información?`);
+    link.target = '_blank';
+    link.rel = 'noopener';
+  });
+
+  function syncRange() {
+    if (!range) return;
+    const v = Number(range.value);
+    out.value = v;
+    out.textContent = v;
+    const pct = ((v - range.min) / (range.max - range.min)) * 100;
+    range.style.setProperty('--fill', pct + '%');
+    const match = packs.find((p) => v <= Number(p.dataset.max)) || packs[packs.length - 1];
+    packs.forEach((p) => {
+      const on = p === match;
+      p.classList.toggle('is-match', on);
+      if (on) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+    });
+    range.setAttribute('aria-valuetext', `${v} metros cuadrados, ${match.querySelector('.pack-name').textContent}`);
+  }
+  if (range) {
+    range.addEventListener('input', syncRange);
+    syncRange();
+  }
+
+  /* ---------- Obras: filtros ---------- */
+  const chips = [...document.querySelectorAll('.chip')];
+  const items = [...document.querySelectorAll('.gallery li')];
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    const f = chip.dataset.filter;
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    items.forEach((li) => {
+      const show = f === 'todo' || li.dataset.kind === f;
+      const was = !li.hidden;
+      li.hidden = !show;
+      if (show && !was && !reduce) {
+        li.classList.remove('is-entering');
+        void li.offsetWidth;
+        li.classList.add('is-entering');
+      }
+    });
+  }));
+
+  /* ---------- Obras: visor ---------- */
+  const viewer = document.getElementById('viewer');
+  const vImg = document.getElementById('viewer-img');
+  const vCap = document.getElementById('viewer-cap');
+  const vClose = document.getElementById('viewer-close');
+  let opener = null;
+  document.querySelectorAll('.shot').forEach((btn) => btn.addEventListener('click', () => {
+    const img = btn.querySelector('img');
+    opener = btn;
+    vImg.src = img.currentSrc || img.src;
+    vImg.alt = img.alt;
+    vCap.textContent = btn.parentElement.querySelector('span')?.textContent || '';
+    if (typeof viewer.showModal === 'function') viewer.showModal();
+    vClose.focus();
+  }));
+  const closeViewer = () => { if (viewer.open) viewer.close(); };
+  vClose.addEventListener('click', closeViewer);
+  viewer.addEventListener('click', (e) => { if (e.target === viewer) closeViewer(); });
+  viewer.addEventListener('close', () => { if (opener) opener.focus(); });
+
+  /* ---------- Contacto: formulario a WhatsApp ---------- */
+  const form = document.getElementById('brief');
+  if (form) {
+    const name = form.elements.nombre;
+    const err = document.getElementById('e-nombre');
+    const clearErr = () => { name.removeAttribute('aria-invalid'); name.removeAttribute('aria-describedby'); err.hidden = true; };
+    name.addEventListener('input', () => { if (name.value.trim()) clearErr(); });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!name.value.trim()) {
+        name.setAttribute('aria-invalid', 'true');
+        name.setAttribute('aria-describedby', 'e-nombre');
+        err.hidden = false;
+        name.focus();
+        return;
+      }
+      clearErr();
+      const m2 = form.elements.m2.value.trim();
+      const sel = form.elements.paquete;
+      const paquete = sel.value ? sel.options[sel.selectedIndex].text : '';
+      const idea = form.elements.mensaje.value.trim();
+      const lines = [`Hola, soy ${name.value.trim()}. Quiero cotizar un proyecto arquitectónico.`];
+      if (m2) lines.push(`Metros cuadrados aproximados: ${m2} m²`);
+      if (paquete) lines.push(`Paquete: ${paquete}`);
+      if (idea) lines.push(`Mi idea: ${idea}`);
+      const url = waLink(lines.join('\n'));
+      const win = window.open(url, '_blank', 'noopener');
+      if (!win) window.location.href = url;
+    });
+  }
+
+  /* ---------- Botón flotante: se oculta donde ya hay botones de WhatsApp ---------- */
+  const fab = document.querySelector('.wa-float');
+  const hero = document.querySelector('.hero');
+  const contact = document.getElementById('contacto');
+  const packsSec = document.getElementById('paquetes');
+  if (fab && 'IntersectionObserver' in window) {
+    const seen = new Map();
+    const io2 = new IntersectionObserver((entries) => {
+      entries.forEach((en) => seen.set(en.target, en.isIntersecting));
+      fab.classList.toggle('is-hidden', [...seen.values()].some(Boolean));
+    }, { threshold: 0.15 });
+    io2.observe(hero);
+    io2.observe(contact);
+    io2.observe(packsSec);
+  }
+})();

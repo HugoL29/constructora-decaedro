@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 664 676" role="img" aria-label="Símbolo de Constructora Decaedro">
+  <!-- Caras del pentágono (relleno) -->
+  <polygon points="346,232 230,88 92,340" fill="#03DA94"/>
+  <polygon points="346,232 230,88 520,140" fill="#05DDB0"/>
+  <polygon points="346,232 520,140 556,437" fill="#00DFC0"/>
+  <polygon points="346,232 556,437 292,557" fill="#00D8BE"/>
+  <polygon points="346,232 292,557 92,340" fill="#02DAAE"/>
+  <!-- Alambre exterior -->
+  <g fill="none" stroke="#15191C" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <polygon points="203,18 579,93 630,478 276,642 13,360"/>
+    <path d="M346 232 L203 18 M346 232 L579 93 M346 232 L630 478 M346 232 L276 642 M346 232 L13 360"/>
+    <path d="M203 18 L230 88 M579 93 L520 140 M630 478 L556 437 M276 642 L292 557 M13 360 L92 340" stroke-width="3.5"/>
+  </g>
+  <g fill="#15191C">
+    <circle cx="203" cy="18" r="17"/><circle cx="579" cy="93" r="17"/><circle cx="630" cy="478" r="17"/>
+    <circle cx="276" cy="642" r="17"/><circle cx="13" cy="360" r="17"/><circle cx="346" cy="232" r="17"/>
+  </g>
+</svg>

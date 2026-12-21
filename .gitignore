@@ -1,0 +1,14 @@
+# Carpetas de trabajo (diseño, capturas y pruebas)
+.taste-skill/
+.impeccable/
+.playwright-cli/
+
+# Logo original (tiene la errata "CONSTRUCTRORA"); la web usa img/marca/decaedro-marca.svg
+Logo.jpg
+img/marca/logo-original.jpg
+
+# Fotos y notas que la web no usa
+img/obras/_textos-instagram.md
+img/obras/cocina-madera.jpg
+img/obras/fachada-blanca.jpg
+img/obras/plaza-comercial-1.jpg
